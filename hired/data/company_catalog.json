@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "companies": [
+    {"name":"Stripe","sector":"Financial technology","provider":"greenhouse","board":"stripe","careers":"https://stripe.com/jobs"},
+    {"name":"Dropbox","sector":"Cloud productivity","provider":"greenhouse","board":"dropbox","careers":"https://jobs.dropbox.com"},
+    {"name":"Figma","sector":"Design software","provider":"greenhouse","board":"figma","careers":"https://www.figma.com/careers"},
+    {"name":"Databricks","sector":"Data and AI","provider":"greenhouse","board":"databricks","careers":"https://www.databricks.com/company/careers"},
+    {"name":"Airtable","sector":"Business software","provider":"greenhouse","board":"airtable","careers":"https://airtable.com/careers"},
+    {"name":"Anthropic","sector":"AI research","provider":"greenhouse","board":"anthropic","careers":"https://www.anthropic.com/careers"},
+    {"name":"Ramp","sector":"Financial technology","provider":"greenhouse","board":"ramp","careers":"https://ramp.com/careers"},
+    {"name":"Robinhood","sector":"Financial services","provider":"greenhouse","board":"robinhood","careers":"https://careers.robinhood.com"},
+    {"name":"Roblox","sector":"Gaming","provider":"greenhouse","board":"roblox","careers":"https://careers.roblox.com"},
+    {"name":"Cloudflare","sector":"Internet infrastructure","provider":"greenhouse","board":"cloudflare","careers":"https://www.cloudflare.com/careers"},
+    {"name":"Duolingo","sector":"Education technology","provider":"greenhouse","board":"duolingo","careers":"https://careers.duolingo.com"},
+    {"name":"GitLab","sector":"Developer tools","provider":"greenhouse","board":"gitlab","careers":"https://about.gitlab.com/jobs"},
+    {"name":"MongoDB","sector":"Database software","provider":"greenhouse","board":"mongodb","careers":"https://www.mongodb.com/company/careers"},
+    {"name":"Coinbase","sector":"Financial services","provider":"greenhouse","board":"coinbase","careers":"https://www.coinbase.com/careers"},
+    {"name":"Asana","sector":"Work management software","provider":"greenhouse","board":"asana","careers":"https://asana.com/jobs"},
+    {"name":"Dun & Bradstreet","sector":"Business information","provider":"lever","board":"dnb","careers":"https://www.dnb.com/about-us/careers.html"},
+    {"name":"Palantir","sector":"Enterprise software","provider":"lever","board":"palantir","careers":"https://www.palantir.com/careers"},
+    {"name":"Veeva Systems","sector":"Life sciences software","provider":"lever","board":"veeva","careers":"https://careers.veeva.com"},
+    {"name":"Xsolla","sector":"Gaming and payments","provider":"lever","board":"xsolla","careers":"https://xsolla.com/careers"}
+  ]
+}

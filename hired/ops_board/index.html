@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H!red · Live Status</title>
+<style>
+:root{color-scheme:dark;--bg:#11131a;--panel:#1b1e29;--line:#323749;--text:#f7f6f9;--muted:#bfc3d2;--accent:#ff796e;--green:#a1e7bb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+main{max-width:920px;margin:auto;padding:clamp(22px,5vw,64px) 22px 50px}
+header{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+h1{font-size:clamp(2.4rem,7vw,4rem);line-height:1;margin:.2rem 0 .6rem;letter-spacing:-.06em}
+em{color:var(--accent);font-style:normal}.tag{color:var(--accent);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;font-weight:750}p{margin:.3em 0;color:var(--muted)}
+a{color:#ffc0b8;text-underline-offset:.2em}a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px}.card,section.history{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+h2{font-size:1.05rem;margin:0}.state{display:block;font-size:1.3rem;font-weight:750;padding:.4em 0}
+.state[data-value="up"]{color:var(--green)}.state[data-value="down"]{color:#ffab9f}section.history{margin-top:16px}ul{margin:12px 0 0;padding-left:1.25em}li{margin:.35em 0;color:var(--muted)}footer{margin-top:15px;color:var(--muted);font-size:.88rem}
+</style><script defer src="/board.js"></script></head>
+<body><main><header><div><div class="tag">Local beta · read-only</div><h1>H<em>!</em>red Live</h1><p>See what is running on this laptop.</p></div>
+<a href="http://127.0.0.1:8770/login" target="_blank" rel="noopener">Open H!red beta ↗</a></header>
+<div class="grid">
+<article class="card"><h2>Beta app</h2><span id="app" class="state">Checking…</span><p id="latency">HTTP health check</p></article>
+<article class="card"><h2>PostgreSQL</h2><span id="postgres" class="state">Checking…</span><p>Whether the local database accepts connections.</p></article>
+<article class="card"><h2>Analysis worker</h2><span id="worker" class="state">Checking…</span><p>Whether the H!red worker process is running.</p></article>
+</div><section class="history"><h2>Status changes</h2><ul id="events"><li>Waiting for the first check.</li></ul></section>
+<footer><span id="checked" role="status">Checking…</span> · Refreshes every 5 seconds while open. No résumés, accounts, or credentials displayed.</footer>
+</main></body></html>

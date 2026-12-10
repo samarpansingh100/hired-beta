@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6f2">
+  <title>H!red — Make your next move clearer</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #171a18;
+      background: #f8f6f2;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --ink: #171a18;
+      --muted: #686b66;
+      --line: #e5e1d9;
+      --paper: #fffefa;
+      --orange: #f47a3b;
+      --orange-dark: #9f431f;
+      --ease-out: cubic-bezier(.23, 1, .32, 1);
+    }
+    * { box-sizing: border-box; }
+    body { min-width: 320px; min-height: 100vh; margin: 0; display: flex; flex-direction: column; }
+    a { color: inherit; }
+    .top { position: relative; width: min(1120px, calc(100% - 64px)); height: 76px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
+    .top-end { display: flex; align-items: center; margin-left: auto; }
+    .menu { position: relative; z-index: 2; }
+    .menu summary { list-style: none; display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border: 1px solid transparent; border-radius: 8px; color: #40433f; cursor: pointer; font-size: 12px; font-weight: 750; letter-spacing: .1em; }
+    .menu summary::-webkit-details-marker { display: none; }
+    .menu summary::after { content: ""; width: 6px; height: 6px; border-right: 1.5px solid var(--orange-dark); border-bottom: 1.5px solid var(--orange-dark); transform: translateY(-2px) rotate(45deg); transition: transform 160ms var(--ease-out); }
+    .menu[open] summary { border-color: var(--line); background: var(--paper); }
+    .menu[open] summary::after { transform: translateY(1px) rotate(225deg); }
+    .menu summary:focus-visible, .account-menu > summary:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #f47a3b88; outline-offset: 3px; }
+    .menu nav { position: absolute; top: 48px; left: 0; width: min(290px, calc(100vw - 36px)); padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); box-shadow: 0 18px 44px #171a1818; transform: translateY(-4px) scale(.98); transform-origin: top left; opacity: 0; visibility: hidden; transition: opacity 150ms ease-out, transform 170ms var(--ease-out), visibility 170ms; }
+    .menu[open] nav { transform: translateY(0) scale(1); opacity: 1; visibility: visible; }
+    .menu nav > a { display: block; padding: 11px 12px; border-radius: 7px; color: #30332f; text-decoration: none; font-size: 13px; }
+    .menu nav > a:hover, .menu nav > a:focus-visible { background: #f8f2e9; }
+    .brand { position: absolute; left: 50%; display: inline-flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; font-size: 24px; font-weight: 850; letter-spacing: -1.25px; transform: translateX(-50%); }
+    .brand-mark { width: 11px; height: 11px; border-radius: 3px 50% 50%; background: var(--orange); transform: rotate(-35deg); }
+    .shell { width: min(1120px, calc(100% - 64px)); flex: 1; margin: 0 auto; padding: 52px 0 54px; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, .82fr); align-items: center; gap: clamp(44px, 8vw, 112px); padding: 18px 0 58px; }
+    .hero-copy { max-width: 570px; }
+    .eyebrow, .step-label { margin: 0; color: var(--orange-dark); font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { max-width: 560px; margin: 18px 0 20px; font-size: clamp(48px, 6vw, 76px); line-height: .99; letter-spacing: -.075em; font-weight: 760; }
+    h1 span { color: var(--orange-dark); }
+    .intro { max-width: 480px; margin: 0; color: #5f625d; font-size: 17px; line-height: 1.65; }
+    .promise { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 28px; color: #555953; font-size: 12px; }
+    .promise span { display: inline-flex; align-items: center; gap: 7px; }
+    .check { width: 16px; height: 16px; display: inline-grid; place-items: center; border: 1px solid #e8c8b5; border-radius: 50%; color: var(--orange-dark); font-size: 10px; font-weight: 800; }
+    .card { padding: 26px; border: 1px solid #e4ded4; border-radius: 16px; background: var(--paper); box-shadow: 0 22px 56px #2820140b, 0 2px 6px #28201408; }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 22px; }
+    .card h2, .result h2 { margin: 5px 0 0; font-size: 19px; line-height: 1.25; letter-spacing: -.035em; }
+    .step-number { width: 30px; height: 30px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 50%; background: #f8eee5; color: var(--orange-dark); font-size: 12px; font-weight: 750; }
+    .hint { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .picker { position: relative; min-height: 166px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; padding: 20px; border: 1px dashed #d9c9b9; border-radius: 11px; background: #fcfaf6; text-align: center; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
+    .picker:hover, .picker:focus-within { border-color: #e19468; background: #fff8f1; }
+    .picker:focus-within { outline: 3px solid #f47a3b55; outline-offset: 3px; }
+    .picker.is-dragging { border-color: var(--orange-dark); border-style: solid; background: #fff4e9; box-shadow: 0 0 0 3px #f47a3b22; }
+    .picker.has-file { border-style: solid; border-color: #d9c9b9; background: #fffefa; }
+    .picker:active { transform: scale(.995); }
+    .upload-icon { width: 38px; height: 38px; display: grid; place-items: center; margin-bottom: 3px; border: 1px solid #ead9c9; border-radius: 11px; background: #fffefa; color: var(--orange-dark); }
+    .upload-icon svg { width: 18px; height: 18px; }
+    .picker strong { font-size: 13px; }
+    .file-help { color: #797973; font-size: 11px; line-height: 1.45; }
+    .file-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+    .file-name { max-width: 100%; overflow: hidden; color: var(--orange-dark); font-size: 11px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .file-meta { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+    .button { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; border: 0; border-radius: 8px; background: var(--orange); color: #181a18; cursor: pointer; font: inherit; font-size: 13px; font-weight: 760; transition: background-color 150ms ease-out, transform 150ms var(--ease-out); }
+    .button:hover { background: #ff8d52; }
+    .button:active { transform: scale(.98); }
+    .button svg { width: 16px; height: 16px; transition: transform 150ms var(--ease-out); }
+    .button:hover svg { transform: translateX(3px); }
+    .small { margin: 12px 0 0; color: #777871; font-size: 11px; line-height: 1.55; text-align: center; }
+    .upload-error { margin: 10px 0 0; color: #9e2d21; font-size: 12px; line-height: 1.45; }
+    .button:disabled { cursor: not-allowed; opacity: .62; }
+    .button:disabled:hover { background: var(--orange); }
+    .how { display: grid; grid-template-columns: 1fr 1fr 1fr; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .how-item { padding: 20px 22px 20px 0; }
+    .how-item + .how-item { padding-left: 22px; border-left: 1px solid var(--line); }
+    .how-item b { display: block; margin-bottom: 6px; font-size: 12px; }
+    .how-item p { margin: 0; color: #6c6e69; font-size: 11px; line-height: 1.55; }
+    .result { width: min(820px, 100%); margin: 0 auto 22px; padding: 26px; border: 1px solid var(--line); border-top: 3px solid var(--orange); border-radius: 14px; background: var(--paper); box-shadow: 0 14px 38px #2820140a; }
+    .result .eyebrow { margin-bottom: 10px; }
+    .report { margin: 14px 0 22px; color: #393c38; font-size: 15px; line-height: 1.7; }
+    .note, .privacy { color: #6b6e68; font-size: 11px; line-height: 1.6; }
+    .role { padding: 15px 0; border-top: 1px solid #eeeae3; }
+    .role h3 { margin: 0 0 6px; font-size: 14px; letter-spacing: -.02em; }
+    .role p { color: #5f625d; font-size: 12px; line-height: 1.55; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .links a { padding: 7px 10px; border: 1px solid #f0dfd1; border-radius: 6px; background: #fcf6ef; color: var(--orange-dark); font-size: 11px; font-weight: 700; text-decoration: none; }
+    .links a:hover { border-color: #e8b18e; background: #fff8f1; }
+    .xyz { border-top-color: #252925; }
+    .live { margin-top: 18px; padding: 16px; border: 1px solid #ece6dc; border-radius: 10px; background: #fbf9f5; }
+    .live h3 { margin: 0 0 7px; font-size: 14px; }
+    .livejob { padding: 12px 0 0; }
+    .livejob > a { color: var(--orange-dark); font-size: 12px; font-weight: 750; }
+    .privacy { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid #eeeae3; }
+    .error { border-top-color: #bd3b2d; color: #9e2d21; background: #fffafa; }
+    .status { width: min(1120px, calc(100% - 64px)); margin: 0 auto 24px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 12px; background: #fdfbf7; }
+    .status-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+    .status h2 { margin: 0; font-size: 12px; font-weight: 650; color: #4c504b; }
+    .status .eyebrow { font-size: 10px; }
+    .status-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .status-item { padding: 11px 12px; border-radius: 8px; background: #f5f2ec; color: #676a64; font-size: 10px; line-height: 1.5; }
+    .status-item b { display: block; margin-bottom: 3px; color: #30342f; font-size: 11px; }
+    .status-note { margin: 11px 0 0; color: #74766f; font-size: 10px; line-height: 1.5; }
+    .account { margin: 8px 0 2px; padding: 11px; border: 1px solid var(--line); border-radius: 8px; background: #fbf9f5; color: #4d504b; font-size: 12px; }
+    .account summary { cursor: pointer; color: var(--orange-dark); font-weight: 700; }
+    .accountforms { display: grid; gap: 14px; margin-top: 12px; }
+    .accountforms form { display: grid; gap: 8px; }
+    .account input { min-width: 0; padding: 9px; border: 1px solid #dcd6cc; border-radius: 6px; font: inherit; }
+    .account button, .account form button { min-height: 36px; padding: 7px 10px; border: 1px solid #dcd6cc; border-radius: 6px; background: #fffefa; color: #30342f; cursor: pointer; font: inherit; }
+    .account p { color: var(--muted); font-size: 11px; }
+    .account > a { color: var(--orange-dark); font-weight: 650; }
+    .account form:not(.accountforms form) { display: inline-flex; align-items: center; gap: 7px; }
+    .account-menu { position: relative; z-index: 4; }
+    .account-menu > summary { min-height: 42px; display: inline-flex; align-items: center; padding: 0 13px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: #333731; cursor: pointer; font-size: 12px; font-weight: 700; list-style: none; }
+    .account-menu > summary::-webkit-details-marker, .account-delete > summary::-webkit-details-marker { display: none; }
+    .account-menu[open] > summary { border-color: #d7a17c; background: #fff8f1; }
+    .menu summary { width: 44px; min-height: 44px; justify-content: center; padding: 0; }
+    .menu summary::after { display: none; }
+    .menu-icon, .account-icon { width: 20px; height: 20px; flex: 0 0 auto; }
+    .account-menu > summary { width: auto; max-width: min(250px, calc(100vw - 112px)); min-height: 44px; justify-content: flex-start; gap: 8px; padding: 0 12px; }
+    .account-trigger-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .avatar-badge { width: 26px; height: 26px; display: inline-grid; place-items: center; flex: 0 0 auto; border-radius: 50%; background: #f8e8dc; color: var(--orange-dark); font-size: 10px; font-weight: 800; letter-spacing: .02em; }
+    .account-feedback { width: min(1120px, calc(100% - 64px)); margin: 0 auto 12px; padding: 11px 14px; border: 1px solid #cfe0cb; border-radius: 9px; background: #f0f6ed; color: #315b36; font-size: 13px; line-height: 1.5; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .account-panel { position: absolute; top: 50px; right: 0; width: min(360px, calc(100vw - 36px)); display: grid; gap: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,254,250,.97); box-shadow: 0 18px 44px #171a1818; -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); }
+    .account-panel form { display: grid; gap: 8px; }
+    .account-panel label { display: grid; gap: 5px; color: #5c605a; font-size: 11px; }
+    .account-panel input { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid #dcd6cc; border-radius: 7px; background: #fff; color: var(--ink); font: inherit; }
+    .account-panel button { min-height: 40px; padding: 0 12px; border: 0; border-radius: 7px; background: var(--orange); color: #1e211d; cursor: pointer; font: inherit; font-weight: 700; }
+    .account-panel p { margin: 0; color: #656961; font-size: 11px; line-height: 1.5; }
+    .account-email { overflow-wrap: anywhere; }
+    .account-link { color: var(--orange-dark); font-size: 12px; font-weight: 700; }
+    .account-delete > summary { padding: 8px 0; cursor: pointer; font-size: 11px; }
+    .account-gate { margin: 0 0 18px; padding: 12px 14px; border: 1px solid #ebd3c2; border-radius: 9px; background: #fff8f1; color: #60371f; font-size: 12px; line-height: 1.5; }
+    .account-gate a { color: var(--orange-dark); font-weight: 750; }
+    .saved-confirmation { margin: 14px 0; padding: 11px 13px; border-radius: 8px; background: #eff5ee; color: #345a35; font-size: 12px; }
+    .foot { padding: 0 24px 18px; color: #85867f; font-size: 10px; text-align: center; }
+    @media (hover: hover) and (pointer: fine) {
+      .picker:hover { transform: translateY(-1px); }
+    }
+    @media (max-width: 760px) {
+      .top, .shell { width: calc(100% - 36px); }
+      .top { height: 64px; }
+      .shell { padding: 28px 0 36px; }
+      .hero { grid-template-columns: 1fr; gap: 30px; padding: 14px 0 34px; }
+      .hero-copy { max-width: 590px; }
+      h1 { max-width: 520px; margin: 14px 0; font-size: clamp(46px, 12vw, 64px); }
+      .intro { font-size: 15px; }
+      .promise { margin-top: 18px; }
+      .card { padding: 20px; }
+      .how-item { padding: 15px 12px 15px 0; }
+      .how-item + .how-item { padding-left: 12px; }
+      .status { width: calc(100% - 36px); }
+      .status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 420px) {
+      .brand { position: static; order: 1; margin: 0 auto; transform: none; }
+      .top-end { order: 2; }
+      .account-menu > summary { max-width: calc(100vw - 230px); }
+      .how { grid-template-columns: 1fr; }
+      .how-item, .how-item + .how-item { padding: 13px 0; border-left: 0; }
+      .how-item + .how-item { border-top: 1px solid var(--line); }
+      .status-head { display: block; }
+      .status h2 { margin-top: 6px; }
+      .status-grid { grid-template-columns: 1fr; }
+      .result { padding: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+  <style id="apple-design-layer">
+    /* Additive platform and accessibility refinements; the H!red visual system stays intact. */
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-optical-sizing: auto;
+    }
+    .menu summary { min-height: 44px; }
+    .menu nav {
+      background: rgba(255, 254, 250, .92);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      backdrop-filter: blur(18px) saturate(150%);
+    }
+    .menu nav > a { min-height: 44px; display: flex; align-items: center; }
+    .file-help, .file-name, .small, .status-item, .status-note, .foot { font-size: max(.75rem, 12px); }
+    .menu summary, .menu nav > a, .links a, .account button {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .menu summary:active, .menu nav > a:active, .links a:active, .account button:active {
+      transform: scale(.98);
+      transition: transform 100ms ease-out;
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      .menu nav { background: #fffefa; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    }
+    @media (prefers-contrast: more) {
+      :root { --muted: #454943; --line: #858981; }
+      .intro, .promise, .hint, .file-help, .small, .how-item p, .note, .role p,
+      .status-item, .status-note, .foot { color: #41453f; }
+      .menu summary, .picker, .card, .result, .status, .menu nav { border-color: #777c73; }
+      .status-item { background: #f0eee8; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .menu nav { transform: none; transition: opacity 100ms ease-out, visibility 100ms; }
+      .menu summary:active, .menu nav > a:active, .links a:active, .account button:active { transform: none; }
+      .button:active { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <details class="menu">
+      <summary aria-label="Menu" title="Menu"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="sr-only">Menu</span></summary>
+      <nav aria-label="Main menu">
+        <a href="/#upload">Review a resume</a>
+        <a href="/hiring">Currently hiring</a>
+        <a href="/#how-it-works">How H!red works</a>
+        <a href="/history">Saved reports</a>
+      </nav>
+    </details>
+    <div class="top-end"><!--ACCOUNT--></div><a class="brand" href="/" aria-label="H!red home">H!red<span class="brand-mark" aria-hidden="true"></span></a>
+  </header>
+  <!--ACCOUNT-FEEDBACK-->
+  <main class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">A clearer next step</p>
+        <h1 id="hero-title">Make your resume work <span>harder.</span></h1>
+        <p class="intro">See the strengths your experience already shows, where your impact could be clearer, and which open roles connect to your skills.</p>
+        <div class="promise" aria-label="What to expect">
+          <span><i class="check" aria-hidden="true">✓</i> Private, local resume analysis</span>
+          <span><i class="check" aria-hidden="true">✓</i> Evidence over guesswork</span>
+        </div>
+      </div>
+      <form class="card" id="upload" action="/analyze" method="post" enctype="multipart/form-data">
+        <!--UPLOAD-CSRF-->
+        <!--ACCOUNT-GATE-->
+        <div class="card-head">
+          <div><p class="step-label">Step 01 · Start here</p><h2>Review your resume</h2><p class="hint">PDF, DOCX, or image · up to 15 MB</p></div>
+          <span class="step-number" aria-hidden="true">01</span>
+        </div>
+        <label class="picker" for="resume-file">
+          <span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg></span>
+          <strong>Choose a resume from this device</strong>
+          <span class="file-help">PDF, DOCX, JPG, PNG, TIFF, BMP, or WEBP</span>
+          <span class="file-name" id="file-name" aria-live="polite"></span>
+          <input class="file-input" id="resume-file" type="file" name="resume" <!--FILE-DISABLED--> accept=".pdf,.docx,.png,.jpg,.jpeg,.tif,.tiff,.bmp,.webp" required>
+        </label>
+        <p class="upload-error" id="upload-error" role="alert" hidden></p>
+        <button class="button" id="analyze-button" type="submit" <!--ANALYZE-DISABLED-->><span id="analyze-label">Analyze and save securely</span> <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5"/></svg></button>
+        <p class="small" id="analyze-progress" role="status" aria-live="polite" hidden>Uploading securely… You can follow the analysis on the next page.</p>
+        <p class="small">Saved resumes and reports are encrypted for this account on this device. Job-fit signals are not hiring probabilities.</p>
+      </form>
+    </section>
+    <!--RESULTS-->
+    <section class="how" id="how-it-works" aria-label="How the review works">
+      <div class="how-item"><b>Read the evidence</b><p>Skills, projects, and experience are extracted from your file on this device.</p></div>
+      <div class="how-item"><b>Clarify your impact</b><p>See where outcomes, measures, or methods may be missing from resume statements.</p></div>
+      <div class="how-item"><b>Explore relevant roles</b><p>Review job directions and live listings with links back to the original source.</p></div>
+    </section>
+  </main>
+  <section class="status" id="status" aria-labelledby="status-title"><div class="status-head"><p class="eyebrow">System status</p><h2 id="status-title">Know what the analysis can and cannot tell you.</h2></div><!--STATUS--></section>
+  <footer class="foot">H!red is an educational guide. Check your resume and each employer posting before applying.</footer>
+  <script>
+    const resumeInput = document.getElementById('resume-file');
+    const fileName = document.getElementById('file-name');
+    const picker = document.querySelector('.picker');
+    const fileError = document.getElementById('upload-error');
+    const maxBytes = 15_000_000;
+    const allowedExtensions = new Set(['pdf', 'docx', 'jpg', 'jpeg', 'png', 'tif', 'tiff', 'bmp', 'webp']);
+    const formatBytes = bytes => bytes < 1_000_000 ? `${Math.max(1, Math.round(bytes / 1000))} KB` : `${(bytes / 1_000_000).toFixed(1)} MB`;
+    function setFile(file) {
+      fileError.hidden = true;
+      fileError.textContent = '';
+      if (!file) return;
+      picker.classList.remove('has-file');
+      fileName.textContent = '';
+      document.getElementById('file-meta')?.remove();
+      const extension = file.name.split('.').pop().toLowerCase();
+      if (!allowedExtensions.has(extension)) {
+        resumeInput.value = '';
+        fileError.textContent = 'Choose a PDF, DOCX, or supported image file.';
+        fileError.hidden = false;
+        return;
+      }
+      if (file.size > maxBytes) {
+        resumeInput.value = '';
+        fileError.textContent = 'This file is over the 15 MB limit. Choose a smaller resume.';
+        fileError.hidden = false;
+        return;
+      }
+      if (file.size === 0) {
+        resumeInput.value = '';
+        fileError.textContent = 'This file is empty. Choose another resume file.';
+        fileError.hidden = false;
+        return;
+      }
+      fileName.textContent = file.name;
+      picker.classList.add('has-file');
+      picker.setAttribute('aria-label', `Selected ${file.name}, ${formatBytes(file.size)}. Choose a different resume`);
+      let meta = document.getElementById('file-meta');
+      if (!meta) {
+        meta = document.createElement('span');
+        meta.id = 'file-meta';
+        meta.className = 'file-meta';
+        fileName.after(meta);
+      }
+      meta.textContent = `${formatBytes(file.size)} · ready on this device`;
+    }
+    resumeInput.addEventListener('change', () => {
+      picker.classList.remove('is-dragging');
+      setFile(resumeInput.files && resumeInput.files[0]);
+    });
+    for (const eventName of ['dragenter', 'dragover']) picker.addEventListener(eventName, event => {
+      event.preventDefault();
+      picker.classList.add('is-dragging');
+    });
+    for (const eventName of ['dragleave', 'drop']) picker.addEventListener(eventName, event => {
+      event.preventDefault();
+      picker.classList.remove('is-dragging');
+    });
+    picker.addEventListener('drop', event => {
+      const file = event.dataTransfer.files && event.dataTransfer.files[0];
+      if (!file) return;
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      resumeInput.files = transfer.files;
+      setFile(file);
+    });
+    document.getElementById('upload').addEventListener('submit', event => {
+      const file = resumeInput.files && resumeInput.files[0];
+      if (!file || file.size > maxBytes) {
+        event.preventDefault();
+        if (!file) {
+          fileError.textContent = 'Choose your resume first.';
+          fileError.hidden = false;
+        }
+        return;
+      }
+      const button = document.getElementById('analyze-button');
+      if (button.disabled) return;
+      button.disabled = true;
+      document.getElementById('analyze-label').textContent = 'Analyzing…';
+      document.getElementById('analyze-progress').hidden = false;
+    });
+  </script>
+</body>
+</html>

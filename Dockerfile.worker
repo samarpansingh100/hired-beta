@@ -1,0 +1,7 @@
+FROM python:3.13-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt && useradd --create-home hired
+COPY hired ./hired
+USER hired
+CMD ["python", "-m", "hired.worker"]

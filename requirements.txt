@@ -1,0 +1,5 @@
+pdfminer.six
+cryptography>=42
+starlette==1.10.0
+uvicorn==0.56.0
+psycopg[binary]==3.3.10
